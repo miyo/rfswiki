@@ -41,6 +41,18 @@ module Util
     utf8.valid_encoding? ? utf8 : from_euc(str)
   end
 
+  # 文字コードが不明なバイト列（添付されたテキストファイルなど）を推測してUTF-8にする
+  def guess_utf8(bytes)
+    bytes = bytes.b
+    return bytes.encode(Encoding::UTF_8, Encoding::CP50221, invalid: :replace, undef: :replace) if bytes.match?(/\e[$(]/n)
+
+    [Encoding::UTF_8, Encoding::CP51932, Encoding::Windows_31J].each do |encoding|
+      text = bytes.dup.force_encoding(encoding)
+      return text.encode(Encoding::UTF_8, undef: :replace) if text.valid_encoding?
+    end
+    from_euc(bytes)
+  end
+
   # EUC-JPのバイト列にする。表現できない文字は、ブラウザがEUC-JPの
   # フォームから送信する場合と同じく数値文字参照にする。
   def to_euc(str)

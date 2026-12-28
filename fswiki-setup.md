@@ -2,7 +2,7 @@
 
 `http://<ホスト名>:8080/fswiki/wiki.cgi` でFSWiki 3.6.5を公開する手順です。lighttpdを一般ユーザー権限で動かします。
 
-Ruby版（移植中。`core` と `admin` 以外のプラグインは未移植）も、同じlighttpdから `http://<ホスト名>:8080/wiki.cgi` で公開します。
+Ruby版も、同じlighttpdから `http://<ホスト名>:8080/wiki.cgi` で公開します。
 
 ## 前提
 

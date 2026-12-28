@@ -66,6 +66,14 @@ class CGI2
     @cgi.cookies[name.to_s].first
   end
 
+  # Cookieを出力する（HTTPヘッダなので、本文やリダイレクトより前に呼び出すこと）。
+  # secondsは有効期限までの秒数で、負の値なら削除になる。
+  def print_cookie(wiki, name, value, seconds)
+    expires = (Time.now + seconds).getgm.strftime('%a, %d %b %Y %H:%M:%S GMT')
+    $stdout.print "Set-Cookie: #{name}=#{::CGI.escape(value.to_s)}; path=#{Util.cookie_path(wiki)}; " \
+                  "expires=#{expires}; HttpOnly; SameSite=Lax#{'; Secure' if scheme == 'https'}\n"
+  end
+
   #=============================================================================
   # URL
   #=============================================================================
@@ -163,9 +171,7 @@ class CGI2
   end
 
   def print_session_cookie(wiki, value, seconds)
-    expires = (Time.now + seconds).getgm.strftime('%a, %d %b %Y %H:%M:%S GMT')
-    $stdout.print "Set-Cookie: #{SESSION_COOKIE}=#{value}; path=#{Util.cookie_path(wiki)}; " \
-                  "expires=#{expires}; HttpOnly; SameSite=Lax#{'; Secure' if scheme == 'https'}\n"
+    print_cookie(wiki, SESSION_COOKIE, value, seconds)
   end
 
   #=============================================================================

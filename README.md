@@ -2,7 +2,7 @@
 
 Ruby FreeStyle Wikiは、Perlで書かれたWikiクローン [FreeStyle Wiki](https://github.com/FreeStyleWiki/fswiki)（FSWiki）をRubyで実装したバージョンです。FSWiki 3.6.5をもとに移植しています。
 
-**現在は移植中です（バージョン 0.0.1）。** 使えるプラグインは、基本機能の `core` と管理機能の `admin` だけです。
+現在のバージョンは 0.0.1 です。FSWikiの標準のプラグインは、すべて移植済みです。
 
 ## 特徴
 
@@ -15,9 +15,12 @@ Ruby FreeStyle Wikiは、Perlで書かれたWikiクローン [FreeStyle Wiki](ht
 - 1つの設置で複数のWikiを運用できる（WikiFarm）
 - ページや設定のファイルは、Perl版と同じ形式（EUC-JP）
 
-### 未対応の機能
+### プラグイン
 
-ファイルの添付、PDFの生成、検索、RSS、コメント、掲示板など、`core` と `admin` 以外のプラグインの機能はまだ使えません。Perl版のプラグイン（`.pm`）もそのままでは動作しません。
+- **初期設定で有効:** `access`、`admin`、`attach`、`bbs`、`bugtrack`、`calendar`、`category`、`comment`、`core`、`footnote`、`google`、`info`、`recent`、`rss`、`search`、`todo`、`vote`
+- **管理画面の「プラグイン設定」で有効にできる:** `amazon`、`editlog`、`format`、`loginstate`、`pdf`、`rename`
+
+Perl版のプラグイン（`.pm`）は、そのままでは動作しません。
 
 ## オリジナルとの違い
 
@@ -68,7 +71,7 @@ Ruby FreeStyle Wikiは、Perlで書かれたWikiクローン [FreeStyle Wiki](ht
 | `wiki.cgi` | 起動用のCGIスクリプト |
 | `setup.dat` | 基本設定 |
 | `lib/` | Wiki本体 |
-| `plugin/` | プラグイン（`core`、`admin`） |
+| `plugin/` | プラグイン |
 | `tmpl/` | HTMLテンプレート |
 | `theme/` | テーマ（CSS、画像） |
 | `config/` | 管理画面で変更する設定とユーザ情報 |
