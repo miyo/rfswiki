@@ -1,0 +1,3 @@
+[submodule "fswiki"]
+	path = fswiki
+	url = https://github.com/FreeStyleWiki/fswiki
