@@ -2,9 +2,11 @@
 
 `http://<ホスト名>:8080/fswiki/wiki.cgi` でFSWiki 3.6.5を公開する手順です。lighttpdを一般ユーザー権限で動かします。
 
+Ruby版（現在はHello Worldを表示するだけ）も、同じlighttpdから `http://<ホスト名>:8080/wiki.cgi` で公開します。
+
 ## 前提
 
-- Debian系Linux、lighttpd 1.4.69、Perl 5.36（CGIモジュール入り）、git、iconv、curl
+- Debian系Linux、lighttpd 1.4.69、Perl 5.36（CGIモジュール入り）、Ruby 3.1（`/usr/bin/ruby`）、git、iconv、curl
 - ユーザーは `agent`、設置先は `/home/agent/fswiki-server`（変える場合は、以下のパスをすべて置き換える）
 - ポート8080が空いていること（変える場合は、`lighttpd.conf` の `server.port` とURLのポート番号を合わせて変更する）
 - `/workspace/fswiki`（サブモジュール）は参照用なので変更せず、コピーを使う。空の場合は先に取得する
@@ -35,14 +37,16 @@ iconv -f utf-8 -t euc-jp $F > $F.new && mv $F.new $F
 
 ## 3. lighttpd の設定
 
-lighttpdは `.htaccess` を解釈しないため、公開対象を `wiki.cgi` と `theme/` だけに絞る。
+lighttpdは `.htaccess` を解釈しないため、公開対象を、Perl版の `wiki.cgi` と `theme/`、Ruby版の `wiki.cgi` だけに絞る。
+
+Ruby版はコピーせず、`alias.url` で `/workspace/wiki.cgi` を直接参照する。このファイルを編集すると、再起動なしで反映される。`/workspace` のほかのファイルは公開されない。CSSや画像を追加する場合は、`alias.url` と `url.access-deny` の条件に公開するパスを加える。
 
 ```sh
 cat > /home/agent/fswiki-server/lighttpd.conf <<'EOF'
 # FSWiki: http://<host>:8080/fswiki/wiki.cgi
 var.base = "/home/agent/fswiki-server"
 
-server.modules = ( "mod_access", "mod_cgi" )
+server.modules = ( "mod_access", "mod_alias", "mod_cgi" )
 server.port          = 8080
 server.document-root = var.base + "/htdocs"
 server.pid-file      = var.base + "/run/lighttpd.pid"
@@ -51,13 +55,19 @@ server.upload-dirs   = ( var.base + "/run" )
 
 include_shell "/usr/share/lighttpd/create-mime.conf.pl"
 
-# Only wiki.cgi (plus PATH_INFO for WikiFarm) and theme/ are public;
+# Ruby version: http://<host>:8080/wiki.cgi
+alias.url = ( "/wiki.cgi" => "/workspace/wiki.cgi" )
+
+# Only each wiki.cgi (plus PATH_INFO for WikiFarm) and fswiki/theme/ are public;
 # data, config, log, lib etc. must never be served.
-$HTTP["url"] !~ "^/fswiki/(wiki\.cgi(/|$)|theme/)" {
+$HTTP["url"] !~ "^/((fswiki/)?wiki\.cgi(/|$)|fswiki/theme/)" {
     url.access-deny = ( "" )
 }
 $HTTP["url"] =~ "^/fswiki/wiki\.cgi(/|$)" {
     cgi.assign = ( "/wiki.cgi" => "/usr/bin/perl" )
+}
+$HTTP["url"] =~ "^/wiki\.cgi(/|$)" {
+    cgi.assign = ( "/wiki.cgi" => "/usr/bin/ruby" )
 }
 EOF
 ```
@@ -96,13 +106,14 @@ lighttpd -tt -f /home/agent/fswiki-server/lighttpd.conf   # 設定の検査
 ## 6. 動作確認
 
 ```sh
-H=http://$(hostname):8080/fswiki
-for u in wiki.cgi theme/default/default.css config/user.dat data/FrontPage.wiki setup.dat; do
+H=http://$(hostname):8080
+for u in fswiki/wiki.cgi fswiki/theme/default/default.css wiki.cgi \
+         fswiki/config/user.dat fswiki/data/FrontPage.wiki fswiki/setup.dat LICENSE; do
   curl -s -o /dev/null -w "%{http_code} $u\n" $H/$u
 done
 ```
 
-`wiki.cgi` と `default.css` が200、残りの3つが403なら正常。
+最初の3つが200、残りの4つが403なら正常。
 
 ## 7. 初期設定（必須）
 
