@@ -1,0 +1,9 @@
+# 実行時に作成されるファイル（セッション、ログ、バックアップ、添付など）
+/log/
+/backup/
+/attach/
+/pdf/
+*.lock/
+
+# ユーザ情報（パスワードのハッシュを含む。初期値はconfig/user.dat.sample）
+/config/**/user.dat

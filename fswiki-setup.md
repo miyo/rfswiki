@@ -2,7 +2,7 @@
 
 `http://<ホスト名>:8080/fswiki/wiki.cgi` でFSWiki 3.6.5を公開する手順です。lighttpdを一般ユーザー権限で動かします。
 
-Ruby版（現在はHello Worldを表示するだけ）も、同じlighttpdから `http://<ホスト名>:8080/wiki.cgi` で公開します。
+Ruby版（移植中。`core` と `admin` 以外のプラグインは未移植）も、同じlighttpdから `http://<ホスト名>:8080/wiki.cgi` で公開します。
 
 ## 前提
 
@@ -37,9 +37,9 @@ iconv -f utf-8 -t euc-jp $F > $F.new && mv $F.new $F
 
 ## 3. lighttpd の設定
 
-lighttpdは `.htaccess` を解釈しないため、公開対象を、Perl版の `wiki.cgi` と `theme/`、Ruby版の `wiki.cgi` だけに絞る。
+lighttpdは `.htaccess` を解釈しないため、公開対象を、Perl版とRuby版それぞれの `wiki.cgi` と `theme/` だけに絞る。
 
-Ruby版はコピーせず、`alias.url` で `/workspace/wiki.cgi` を直接参照する。このファイルを編集すると、再起動なしで反映される。`/workspace` のほかのファイルは公開されない。CSSや画像を追加する場合は、`alias.url` と `url.access-deny` の条件に公開するパスを加える。
+Ruby版はコピーせず、`alias.url` で `/workspace` の `wiki.cgi` と `theme/` を直接参照する。`/workspace` のファイルを編集すると、再起動なしで反映される。`/workspace` のほかのファイルは公開されない。CSSや画像を追加する場合は、`alias.url` と `url.access-deny` の条件に公開するパスを加える。
 
 ```sh
 cat > /home/agent/fswiki-server/lighttpd.conf <<'EOF'
@@ -55,12 +55,18 @@ server.upload-dirs   = ( var.base + "/run" )
 
 include_shell "/usr/share/lighttpd/create-mime.conf.pl"
 
-# Ruby version: http://<host>:8080/wiki.cgi
-alias.url = ( "/wiki.cgi" => "/workspace/wiki.cgi" )
+# Page names in URLs are EUC-JP, which lighttpd rejects (400) by default
+server.http-parseopts = ( "url-invalid-utf8-reject" => "disable" )
 
-# Only each wiki.cgi (plus PATH_INFO for WikiFarm) and fswiki/theme/ are public;
+# Ruby version: http://<host>:8080/wiki.cgi
+alias.url = (
+    "/wiki.cgi" => "/workspace/wiki.cgi",
+    "/theme/"   => "/workspace/theme/"
+)
+
+# Only each wiki.cgi (plus PATH_INFO for WikiFarm) and theme/ are public;
 # data, config, log, lib etc. must never be served.
-$HTTP["url"] !~ "^/((fswiki/)?wiki\.cgi(/|$)|fswiki/theme/)" {
+$HTTP["url"] !~ "^/(fswiki/)?(wiki\.cgi(/|$)|theme/)" {
     url.access-deny = ( "" )
 }
 $HTTP["url"] =~ "^/fswiki/wiki\.cgi(/|$)" {
@@ -71,6 +77,15 @@ $HTTP["url"] =~ "^/wiki\.cgi(/|$)" {
 }
 EOF
 ```
+
+Ruby版が実行時に使うディレクトリとユーザ情報のファイルは、Gitの管理対象外なので作成しておく（`cp -n` は、既存のファイルを上書きしない）。
+
+```sh
+mkdir -p /workspace/log /workspace/backup /workspace/attach /workspace/pdf
+cp -n /workspace/config/user.dat.sample /workspace/config/user.dat
+```
+
+Ruby版の管理者の初期値は `admin` / `admin`。起動したらログインし、「パスワードの変更」ですぐに変更する。
 
 ## 4. 起動・停止スクリプト
 
@@ -107,13 +122,14 @@ lighttpd -tt -f /home/agent/fswiki-server/lighttpd.conf   # 設定の検査
 
 ```sh
 H=http://$(hostname):8080
-for u in fswiki/wiki.cgi fswiki/theme/default/default.css wiki.cgi \
-         fswiki/config/user.dat fswiki/data/FrontPage.wiki fswiki/setup.dat LICENSE; do
+for u in fswiki/wiki.cgi fswiki/theme/default/default.css theme/default/default.css \
+         fswiki/config/user.dat fswiki/data/FrontPage.wiki fswiki/setup.dat \
+         config/user.dat data/FrontPage.wiki setup.dat LICENSE wiki.cgi; do
   curl -s -o /dev/null -w "%{http_code} $u\n" $H/$u
 done
 ```
 
-最初の3つが200、残りの4つが403なら正常。
+最初の3つと最後の `wiki.cgi`（Ruby版）が200、残りが403なら正常。
 
 ## 7. 初期設定（必須）
 

@@ -1,0 +1,23 @@
+<!--========================================================================-->
+<!-- フッタ -->
+<!--========================================================================-->
+<div class="footer">
+  
+  <!-- 管理者の情報 -->
+  <!--TMPL_IF NAME="OUT_COPYRIGHT"-->
+    Copyright (C) 2002
+    <!--TMPL_IF NAME="ADMIN_MAIL"-->
+      <a href="mailto:<!--TMPL_VAR ESCAPE="HTML" NAME="ADMIN_MAIL"-->">
+        <!--TMPL_VAR ESCAPE="HTML" NAME="ADMIN_NAME"-->
+      </a>
+    <!--TMPL_ELSE-->
+      <!--TMPL_VAR ESCAPE="HTML" NAME="ADMIN_NAME"-->
+    <!--/TMPL_IF-->
+    <br>
+  <!--/TMPL_IF-->
+  
+  <!-- FSWikiのバージョン情報 -->
+  Powered by <a href="https://github.com/miyo/rfswiki">RubyFreeStyleWiki<!--TMPL_VAR NAME="VERSION" ESCAPE="HTML"--></a>
+    with Ruby <!--TMPL_VAR NAME="RUBY_VERSION"-->
+  
+</div>

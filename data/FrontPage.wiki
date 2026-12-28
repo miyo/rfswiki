@@ -1,0 +1,11 @@
+!!!Ruby FreeStyle Wiki
+Ruby FreeStyle Wikiは，[FreeStyle Wiki|https://github.com/FreeStyleWiki/fswiki]をRubyで実装したバージョンです。
+*徹底されたモジュール化により、プラグインによる拡張が容易
+*Rubyで書かれておりDBも使用しないため、CGIが動作するサーバであればほとんどのサーバに設置可能
+*全ページ共通のヘッダ、フッタ、サイドバーを表示可能
+*ファイルの添付が可能
+*PDFの生成が可能
+*キーワードによる自動リンク機能
+*[tDiary|http://www.tdiary.org]のテーマを使用可能
+*簡単なユーザ認証機能を備えている
+Ruby FreeStyle Wikiは，GNU GPLライセンスの元で配布、改変が許可されるフリーソフトウェアです。
