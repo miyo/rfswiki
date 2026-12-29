@@ -33,6 +33,9 @@ class Wiki
 
     INVALID_LINK = '<<不正なリンクです。>>'
 
+    # trueにすると、見出しにパート編集のリンクを付けない（リンクを出力するパーサだけが使う）
+    attr_accessor :no_partedit
+
     def initialize(wiki)
       @wiki = wiki
       reset_explanation

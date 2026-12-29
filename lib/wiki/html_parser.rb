@@ -14,9 +14,6 @@ class Wiki
     # 変換結果
     attr_reader :html
 
-    # trueにすると、見出しにパート編集のリンクを付けない
-    attr_accessor :no_partedit
-
     # main: ページの本文ならtrue（見出しにアンカーと編集リンクを付ける）
     def initialize(wiki, main = false)
       super(wiki)
