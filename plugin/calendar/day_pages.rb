@@ -42,7 +42,6 @@ module Plugin
           [Date.new(*date), page] if date && Date.valid_date?(*date)
         end
       end
-      private_class_method :load_days
 
       def sources(wiki, days, count, section)
         limit = count.to_s[/\d+/].to_i

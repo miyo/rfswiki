@@ -18,7 +18,7 @@ Ruby FreeStyle Wikiは、Perlで書かれたWikiクローン [FreeStyle Wiki](ht
 ### プラグイン
 
 - **初期設定で有効:** `access`、`admin`、`attach`、`bbs`、`bugtrack`、`calendar`、`category`、`comment`、`core`、`footnote`、`google`、`info`、`recent`、`rss`、`search`、`todo`、`vote`
-- **管理画面の「プラグイン設定」で有効にできる:** `amazon`、`editlog`、`format`、`loginstate`、`pdf`、`rename`
+- **管理画面の「プラグイン設定」で有効にできる:** `amazon`、`diary`、`editlog`、`format`、`loginstate`、`pdf`、`rename`
 
 Perl版のプラグイン（`.pm`）は、そのままでは動作しません。
 
